@@ -7,7 +7,7 @@ const props = withDefaults(
     link?: boolean
     disabled?: boolean
     loading?: boolean
-    variant?: 'primary' | 'icon' | 'text'
+    variant?: 'primary' | 'icon' | 'text' | 'purchase'
     size?: 'sm' | 'md' | 'lg'
   }>(),
   {

@@ -1,5 +1,11 @@
 <script setup>
 
+import { storeToRefs } from 'pinia'
+import { useCategoriesStore } from '~/stores/categories'
+
+const categoriesStore = useCategoriesStore()
+const { categories } = storeToRefs(categoriesStore)
+
 const route = useRoute()
 
 const selectedCategory = computed(() =>
@@ -25,9 +31,6 @@ const { data, error, status } = await useFetch(
 
 const products = computed(() => data.value?.products ?? [])
 
-const { data: categories } = await useFetch(
-  'https://dummyjson.com/products/categories'
-)
 
 const categoryTitle = computed(() => {
   const category = categories.value?.find(
