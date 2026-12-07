@@ -4,6 +4,7 @@ const model = defineModel<string | number>({ default: '' })
 const props = withDefaults(
   defineProps<{
     id?: string
+    ariaLabel?: string
     type?: string
     label?: string
     placeholder?: string
@@ -155,6 +156,7 @@ const onInput = (event: Event) => {
       <span v-if="props.label" class="ui-field__floating-label">{{ props.label }}</span>
       <input
         :id="fieldId"
+        :aria-label="props.ariaLabel"
         :value="maskedValue"
         class="ui-field__native"
         :class="{ '--empty': isEmpty }"

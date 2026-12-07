@@ -54,7 +54,7 @@
     pointer-events: none;
 
     &:focus-visible + #{$root}__mark {
-      box-shadow: 0 0 0 0.1875rem rgb(181 230 24 / 0.24);
+      box-shadow: var(--shadow-field-focus);
     }
 
     &:checked + #{$root}__mark {

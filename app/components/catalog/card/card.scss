@@ -2,7 +2,9 @@
 
 .card {
 	position: relative;
-	width: rem(401);
+	width: 100%;
+    max-width: rem(401);
+    min-width: 0;
 	min-height: rem(520);
 	background: var(--color-bg);
 	padding: rem(16) rem(8);
@@ -16,6 +18,11 @@
 	position: absolute;
 	top: rem(8);
 	right: rem(8);
+}
+
+.card__image-link {
+	display: block;
+    width: min(100%, #{rem(260)});
 }
 
 .card__image {
@@ -36,14 +43,14 @@
 }
 
 .card__body {
-    width: rem(337);
+    width: min(100%, #{rem(337)});
 	display: flex;
 	flex-direction: column;
 	justify-content: space-between;
 }
 
 .card__info {
-    width: rem(337);
+    width: 100%;
     align-self: center;
 	padding-bottom: rem(16);
 	margin-bottom: rem(16);
@@ -62,6 +69,7 @@
 }
 
 .card__title {
+    overflow-wrap: anywhere;
 	margin: 0;
 	min-height: rem(56);
 	font-size: rem(18);
@@ -72,9 +80,10 @@
 
 .card__footer {
 	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
     justify-content: space-between;
-	gap: rem(16);
+	gap: rem(8) rem(12);
 }
 
 .card__favorite {
@@ -125,6 +134,17 @@
 	display: flex;
 	align-items: center;
 	justify-content: center;
+    cursor: pointer;
+    transition: color var(--ease);
+
+    &:hover:not(:disabled) {
+      color: var(--color-primary);
+    }
+
+    &:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
 }
 
 .card__link {
@@ -135,3 +155,23 @@
 	  text-decoration: underline;
 	}
   }
+
+@media (max-width: 1599px) {
+  .card { padding-inline: var(--space-4); }
+  .card__price { white-space: normal; overflow-wrap: anywhere; }
+}
+
+@media (max-width: 640px) {
+  .card { min-height: rem(380); padding: var(--space-3); }
+  .card__image { height: auto; aspect-ratio: 1; margin-bottom: var(--space-4); }
+  .card__category { font-size: rem(9); overflow-wrap: anywhere; }
+  .card__title { font-size: rem(14); line-height: rem(20); min-height: rem(60); }
+  .card__info { padding-bottom: var(--space-3); margin-bottom: var(--space-2); }
+  .card__footer { display: grid; grid-template-columns: rem(44) minmax(0, 1fr) rem(44); gap: var(--space-1); }
+  .card__old-price { grid-column: 1 / 3; grid-row: 1; font-size: rem(11); white-space: normal; overflow-wrap: anywhere; }
+  .card__discount { grid-column: 3; grid-row: 1; font-size: rem(10); text-align: right; }
+  .card__price { grid-column: 1 / -1; grid-row: 2; font-size: rem(15); }
+  .card__favorite.ui-btn { grid-column: 1; grid-row: 3; width: rem(44); height: rem(44); }
+  .card__basket { grid-column: 3; grid-row: 3; width: rem(44); height: rem(44); }
+  .card__remove.ui-btn { z-index: 1; width: rem(44); height: rem(44); top: 0; right: 0; }
+}

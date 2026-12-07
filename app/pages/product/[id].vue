@@ -1,30 +1,53 @@
 <script setup>
 
 import { Swiper, SwiperSlide } from 'swiper/vue'
-import { Navigation, A11y, Thumbs } from 'swiper/modules'
+import { A11y, Thumbs } from 'swiper/modules'
+import { storeToRefs } from 'pinia'
+import { useProductsStore } from '~/stores/products'
+import { useCurrencyStore } from '~/stores/currency'
+import { useCategoriesStore } from '~/stores/categories'
+import previousArrow from '~/assets/icons/product-previous.svg?url'
+import nextArrow from '~/assets/icons/product-next.svg?url'
 
 import 'swiper/css'
-import 'swiper/css/navigation'
 import 'swiper/css/thumbs'
 import 'photoswipe/style.css'
 
 const route = useRoute()
+const currencyStore = useCurrencyStore()
+const productsStore = useProductsStore()
+const categoriesStore = useCategoriesStore()
+const categoryName = computed(() => categoriesStore.categories.find(
+  category => category.slug === product.value?.category,
+)?.name ?? product.value?.category?.replaceAll('-', ' ') ?? '')
+const {
+  product,
+  detailError: error,
+  detailStatus: status,
+  productImages: images,
+  productFinalPrice: finalPrice,
+} = storeToRefs(productsStore)
 
-const { data: product, error, status } = await useFetch(
-  () => `https://dummyjson.com/products/${route.params.id}`
+await callOnce(
+  'product-details',
+  () => productsStore.fetchProduct(route.params.id),
+  { mode: 'navigation' },
 )
 
-const { isFavorite, toggleFavorite } = useFavorites()
-
-const images = computed(() => {
-  const item = product.value
-
-  if (!item) return []
-
-  return item.images?.length ? item.images : [item.thumbnail]
+watch(() => route.params.id, (id) => {
+  productsStore.fetchProduct(id)
 })
 
+const { isFavorite, toggleFavorite } = useFavorites()
+const { addToCart, canAddToCart } = useCart()
+
 const thumbsSwiper = shallowRef(null)
+const mainSwiper = shallowRef(null)
+const activeIndex = ref(0)
+const syncSlider = (swiper) => {
+  mainSwiper.value = swiper
+  activeIndex.value = swiper.activeIndex
+}
 
 const setThumbsSwiper = (swiper) => {
   thumbsSwiper.value = swiper
@@ -77,19 +100,8 @@ onBeforeUnmount(() => {
   lightbox = null
 })
 
-const finalPrice = computed(() => {
-  if (!product.value) return 0
-
-  const { price, discountPercentage } = product.value
-
-  return price * (1 - discountPercentage / 100)
-})
-
 const formatPrice = (value) =>
-  new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-  }).format(value)
+  currencyStore.formatPrice(value)
 
 </script>
 
@@ -105,20 +117,25 @@ const formatPrice = (value) =>
         <nav class="product__breadcrumbs" aria-label="Breadcrumbs">
             <NuxtLink to="/">Home</NuxtLink>
             <span aria-hidden="true">/</span>
+            <NuxtLink :to="{ path: '/', query: { category: product.category } }">{{ categoryName }}</NuxtLink>
+            <span aria-hidden="true">/</span>
             <span aria-current="page">{{ product.title }}</span>
         </nav>
   
         <div class="product__content">
-            <div class="product__gallery" @dragstart.prevent>
+            <div class="product__gallery" :class="{ '--single': images.length <= 1 }" @dragstart.prevent>
                 <Swiper
                 :key="product.id"
-                :modules="[Navigation, A11y, Thumbs]"
+                :modules="[A11y, Thumbs]"
                 :thumbs="{
                     swiper: thumbsSwiper && !thumbsSwiper.destroyed ? thumbsSwiper : null,
                 }"
                 :slides-per-view="1"
-                :navigation="images.length > 1"
+                rewind
                 class="product__slider"
+                @swiper="syncSlider"
+                @slide-change="syncSlider"
+                @before-destroy="mainSwiper = null"
                 >
                     <SwiperSlide
                         v-for="(image, index) in images"
@@ -128,7 +145,10 @@ const formatPrice = (value) =>
                         :src="image"
                         :alt="`${product.title}, photo ${index + 1}`"
                         format="avif"
-                        sizes="sm:100vw md:50vw lg:600px"
+                        width="437"
+                        height="437"
+                        fit="contain"
+                        sizes="sm:100vw md:50vw lg:437px"
                         class="product__image"
                         role="button"
                         tabindex="0"
@@ -138,13 +158,36 @@ const formatPrice = (value) =>
                         @keydown.space.prevent="openGallery(index)"
                         />
                     </SwiperSlide>
+                    <template #container-end>
+                        <template v-if="images.length > 1">
+                            <UiButton
+                                variant="icon"
+                                class="product__navigation product__navigation--previous"
+                                aria-label="Previous photo"
+                                title="Previous photo"
+                                @click="mainSwiper?.slidePrev()"
+                            >
+                                <img :src="previousArrow" width="176" height="176" alt="" />
+                            </UiButton>
+                            <UiButton
+                                variant="icon"
+                                class="product__navigation product__navigation--next"
+                                aria-label="Next photo"
+                                title="Next photo"
+                                @click="mainSwiper?.slideNext()"
+                            >
+                                <img :src="nextArrow" width="176" height="176" alt="" />
+                            </UiButton>
+                        </template>
+                    </template>
                 </Swiper>
                 <Swiper
                     v-if="images.length > 1"
                     :key="`thumbs-${product.id}`"
                     :modules="[Thumbs, A11y]"
                     :slides-per-view="'auto'"
-                    :space-between="12"
+                    :space-between="16"
+                    center-insufficient-slides
                     watch-slides-progress
                     class="product__thumbs"
                     @swiper="setThumbsSwiper"
@@ -158,13 +201,14 @@ const formatPrice = (value) =>
                         <UiButton
                         variant="icon"
                         class="product__thumb"
+                        :aria-pressed="activeIndex === index"
                         :aria-label="`Show photo ${index + 1}`"
                         >
                         <NuxtPicture
                             :src="image"
                             :alt="`${product.title}, photo ${index + 1}`"
                             format="avif"
-                            sizes="72px"
+                            sizes="100px"
                         />
                         </UiButton>
                     </SwiperSlide>
@@ -172,6 +216,7 @@ const formatPrice = (value) =>
             </div>
 
             <div class="product__info">
+                <p class="product__category">{{ categoryName }}</p>
                 <h1 class="product__title">{{ product.title }}</h1>
 
                 <p class="product__description">
@@ -179,19 +224,26 @@ const formatPrice = (value) =>
                 </p>
 
                 <dl class="product__specs">
+                    <div class="product__spec">
+                        <dt>Type</dt>
+                        <span class="product__spec-line" aria-hidden="true"></span>
+                        <dd>{{ categoryName }}</dd>
+                    </div>
                     <div v-if="product.brand" class="product__spec">
                         <dt>Brand</dt>
+                        <span class="product__spec-line" aria-hidden="true"></span>
                         <dd>{{ product.brand }}</dd>
                     </div>
 
                     <div v-if="product.sku" class="product__spec">
                         <dt>SKU</dt>
+                        <span class="product__spec-line" aria-hidden="true"></span>
                         <dd>{{ product.sku }}</dd>
                     </div>
                 </dl>
                 <div class="product__purchase">
                     <div class="product__prices">
-                        <div class="product__price-top">
+                        <div v-if="product.discountPercentage > 0" class="product__price-top">
                             <span class="product__old-price">
                                 {{ formatPrice(product.price) }}
                             </span>
@@ -206,8 +258,13 @@ const formatPrice = (value) =>
                         </strong>
                     </div>
                     <div class="product__actions">
-                        <UiButton variant="purchase" class="--fill">
-                            <Icon name="icons:cart" size="20" />
+                        <UiButton
+                            variant="purchase"
+                            class="product__add-to-cart --fill"
+                            :disabled="!canAddToCart(product)"
+                            @click="addToCart(product)"
+                        >
+                            <Icon name="icons:cart" width="26" height="32" />
                             <span>Add to Cart</span>
                         </UiButton>
                         <UiButton
@@ -220,7 +277,7 @@ const formatPrice = (value) =>
                             : 'Add to favorites'"
                             @click="toggleFavorite(product)"
                         >
-                            <Icon name="icons:favorites" size="20" />
+                            <Icon name="icons:favorites" width="32" height="29" />
                         </UiButton>
                     </div>
                 </div>

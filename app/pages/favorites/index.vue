@@ -18,7 +18,6 @@ const { favorites: products, removeFavorite: removeProduct } = useFavorites()
     <h1 class="favorites__title">Favorites</h1>
 
     <div class="favorites__products">
-      <div class="favorites__products">
         <CatalogCard
           v-for="product in products"
           :key="product.id"
@@ -26,7 +25,6 @@ const { favorites: products, removeFavorite: removeProduct } = useFavorites()
           removable
           @remove="removeProduct(product.id)"
         />
-      </div>
     </div>
   </section>
 </template>

@@ -1,6 +1,30 @@
 :root {
+  --header-height: 5.625rem;
+  --sidebar-width: 20.0625rem;
+  --sidebar-padding-inline: 3.3125rem;
+  --sidebar-padding-block: 2.125rem;
+  --sidebar-category-gap: 1.75rem;
+  --sidebar-text-color: color-mix(in srgb, var(--color-dark) 60%, var(--color-bg));
+  --sidebar-icon-color: color-mix(in srgb, var(--color-dark) 24%, var(--color-bg));
+  --header-padding: 3.5rem;
+  --header-gap: 1.5rem;
+  --header-search-width: 50rem;
+  --header-search-height: 3.625rem;
+  --header-search-radius: 2rem;
+  --header-search-border: #eceef3;
+  --font-store: 'Open Sans', Arial, sans-serif;
   --color-bg: #ffffff;
   --color-card: #ffffff;
+  --color-cart-summary: #f4f4f4;
+  --cart-summary-width: 22.8125rem;
+  --cart-list-padding: 2.625rem;
+  --cart-image-width: 11.25rem;
+  --product-content-width: 78.25rem;
+  --product-content-height: 43.5rem;
+  --product-info-padding: 4rem;
+  --product-image-width: 27.3125rem;
+  --product-thumb-width: 6.25rem;
+  --product-thumb-height: 5.375rem;
   --color-card-category : #8490b2;
   --color-dark: #46495c;
   --color-icon: #9aa3bd;
@@ -18,13 +42,13 @@
   --color-soft: #eef2f7;
   --color-catalog-surface: #f6f5f3;
   --color-brand-logo: #c0c0c0;
-  --color-line: #d9e0ea;
-  --color-pri: #B5E618;
-  --color-pri-h: #C7F13A;
-  --color-pri-soft: #dbeafe;
+  --color-line: rgb(70 73 92 / 16%);
+  --color-pri: var(--color-primary);
+  --color-pri-h: color-mix(in srgb, var(--color-primary) 88%, var(--color-dark));
+  --color-pri-soft: color-mix(in srgb, var(--color-primary) 18%, white);
   --color-field-surface: #f5f7fa;
   --color-field-disabled: #f2f3f5;
-  --color-field-border: #d8dde3;
+  --color-field-border: var(--color-line);
   --color-field-error: #ff3b30;
   --color-field-chevron: #d8dde3;
   --color-installation-deep: #061827;
@@ -40,7 +64,7 @@
   --color-ok: #16a34a;
   --color-warn: #d97706;
   --color-bad: #dc2626;
-  --color-focus: #93c5fd;
+  --color-focus: var(--color-primary);
 
   --font-main: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 
@@ -77,7 +101,7 @@
   --shadow-soft-card: 0 1.75rem 3.75rem -1.75rem rgb(8 13 18 / 0.07);
   --shadow-btn-soft: 0 0 7px rgb(0 0 0 / 0.12);
   --shadow-field-hover: 0 0.5rem 1.5rem -0.75rem rgb(7 26 47 / 0.1);
-  --shadow-field-focus: 0 0 0 0.25rem rgb(181 230 24 / 0.24);
+  --shadow-field-focus: 0 0 0 0.25rem color-mix(in srgb, var(--color-primary) 24%, transparent);
   --shadow-field-error: 0 0 0 0.25rem rgb(255 59 48 / 0.18);
 
   --container: 108rem;
@@ -85,4 +109,15 @@
   --container-pad: clamp(1rem, max(calc(1.904762vw + 0.095238rem), calc(27.692308vw - 18.923077rem)), 6rem);
 
   --ease: 180ms ease;
+}
+
+@media (max-width: 1023px) {
+  :root {
+    --header-height: 8rem;
+    --header-padding: 1rem;
+    --header-search-height: 2.75rem;
+    --header-gap: 0.5rem;
+    --product-thumb-width: 5rem;
+    --product-thumb-height: 4.25rem;
+  }
 }

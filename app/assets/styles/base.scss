@@ -2,11 +2,6 @@ body {
   background: var(--color-bg);
 }
 
-::selection {
-  color: #ffffff;
-  background: var(--color-pri);
-}
-
 main {
   display: flex;
   flex-direction: column;

@@ -171,10 +171,10 @@ textarea.ui-field__native {
 }
 
 .ui-field__control.--search {
-  min-height: 2.5rem;
-  padding: 0 3rem 0 1.25rem;
-  border: 1px solid #eef0f5;
-  border-radius: 1.5rem;
+  min-height: var(--search-height, 2.5rem);
+  padding: 0 var(--search-padding-end, 3rem) 0 var(--search-padding-start, 1.25rem);
+  border: 1px solid var(--search-border, #eef0f5);
+  border-radius: var(--search-radius, 1.5rem);
   background: #ffffff;
 
   &:focus-within:not(.--disabled) {
@@ -183,7 +183,14 @@ textarea.ui-field__native {
   }
 
   .ui-field__native {
-    font-size: 0.8125rem;
+    font-family: var(--search-font, var(--font-main));
+    font-size: var(--search-font-size, 0.8125rem);
+    line-height: var(--search-line-height, 1.125rem);
+    color: var(--search-text-color, var(--color-txt));
+
+    &::placeholder {
+      color: var(--search-placeholder-color, var(--color-txt-2));
+    }
 
     &::-webkit-search-cancel-button {
       margin-left: 0.5rem;

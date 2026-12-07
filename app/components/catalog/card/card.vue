@@ -1,4 +1,7 @@
 <script setup>
+import { useCurrencyStore } from '~/stores/currency'
+
+const currencyStore = useCurrencyStore()
 const props = defineProps({
   product: {
     type: Object,
@@ -13,6 +16,7 @@ const props = defineProps({
 const emit = defineEmits(['remove'])
 
 const { isFavorite, toggleFavorite } = useFavorites()
+const { addToCart, canAddToCart } = useCart()
 
 const selected = computed(() => isFavorite(props.product.id))
 
@@ -24,10 +28,7 @@ const finalPrice = computed(() => {
 })
 
 const formatPrice = (value) => {
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-  }).format(value)
+  return currencyStore.formatPrice(value)
 }
 
 </script>
@@ -45,14 +46,18 @@ const formatPrice = (value) => {
       <Icon name="lucide:x" size="16" />
     </UiButton>
 
-    <NuxtPicture
-      :src="product.thumbnail"
-      :alt="product.title"
-      class="card__image"
-      format="webp"
-      width="300"
-      sizes="300px"
-    />
+    <NuxtLink :to="`/product/${product.id}`" class="card__image-link">
+      <NuxtPicture
+        :src="product.thumbnail"
+        :alt="product.title"
+        class="card__image"
+        format="avif"
+        width="260"
+        height="260"
+        fit="contain"
+        sizes="260px"
+      />
+    </NuxtLink>
 
     <div class="card__body">
       <div class="card__info">
@@ -94,7 +99,14 @@ const formatPrice = (value) => {
           {{ formatPrice(finalPrice) }}
         </span>
 
-        <button class="card__basket">
+        <button
+          type="button"
+          class="card__basket"
+          :disabled="!canAddToCart(product)"
+          :aria-label="`Add ${product.title} to cart`"
+          title="Add to Cart"
+          @click="addToCart(product)"
+        >
           <Icon name="icons:basket" size="20" />
         </button>
       </div>

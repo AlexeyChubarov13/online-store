@@ -1,18 +1,87 @@
 @use '~/assets/styles/functions' as *;
 
 .sidebar {
-    width: rem(320);
-    height: 100%;
-    min-height: calc(100vh - #{rem(90)});
+    width: var(--sidebar-width);
+    position: sticky;
+    top: var(--header-height);
+    align-self: start;
+    height: calc(100dvh - var(--header-height));
+    min-height: 0;
+    box-sizing: border-box;
     background: var(--color-bg);
-    padding: rem(32) 0 rem(32) rem(48);
+
+  &__scroll {
+    height: 100%;
+    box-sizing: border-box;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    padding: var(--sidebar-padding-block) var(--sidebar-padding-inline);
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--color-old-price) 40%, var(--color-bg)) transparent;
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      transparent,
+      rgb(0 0 0 / 25%) #{rem(20)},
+      #000 #{rem(45)},
+      #000 calc(100% - #{rem(45)}),
+      rgb(0 0 0 / 25%) calc(100% - #{rem(20)}),
+      transparent
+    ), linear-gradient(#000, #000);
+    mask-image: linear-gradient(
+      to bottom,
+      transparent,
+      rgb(0 0 0 / 25%) #{rem(20)},
+      #000 #{rem(45)},
+      #000 calc(100% - #{rem(45)}),
+      rgb(0 0 0 / 25%) calc(100% - #{rem(20)}),
+      transparent
+    ), linear-gradient(#000, #000);
+    // The opaque right-hand strip keeps the scrollbar outside the fade.
+    -webkit-mask-size: calc(100% - #{rem(16)}) 100%, #{rem(16)} 100%;
+    mask-size: calc(100% - #{rem(16)}) 100%, #{rem(16)} 100%;
+    -webkit-mask-position: left top, right top;
+    mask-position: left top, right top;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+
+    // Use custom scrollbar parts in Chromium to suppress native arrow buttons.
+    @supports selector(::-webkit-scrollbar) {
+      scrollbar-width: auto;
+      scrollbar-color: auto;
+    }
+
+    &::-webkit-scrollbar {
+      width: rem(5);
+    }
+
+    &::-webkit-scrollbar-track {
+      margin-block: rem(20);
+      background: transparent;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      border-radius: rem(5);
+      background: color-mix(in srgb, var(--color-old-price) 40%, var(--color-bg));
+
+      &:hover {
+        background: var(--color-old-price);
+      }
+    }
+
+    &::-webkit-scrollbar-button {
+      display: none;
+      width: 0;
+      height: 0;
+    }
   }
+}
   
   .categories {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: rem(16);
+    gap: var(--sidebar-category-gap);
+    font-family: var(--font-store);
     font-size: rem(18);
   }
   
@@ -20,9 +89,13 @@
     border: 0;
     padding: 0;
     background: transparent;
-    color: var(--color-icon);
-    font-size: rem(14);
-    line-height: 1.2;
+    color: var(--sidebar-text-color);
+    font-size: rem(18);
+    line-height: rem(20);
+    min-height: rem(20);
+    max-width: 100%;
+    font-weight: 400;
+    transition: color var(--ease);
     cursor: pointer;
     text-decoration: none;
   
@@ -32,12 +105,35 @@
   }
   
   .category.active,
-  .category:hover {
+  .category:hover,
+  .category:focus-visible {
     color: var(--color-dark);
-    font-weight: 700;
+    font-weight: 600;
   }
 
-  .category.active .category__icon,
-  .category:hover .category__icon {
+  .category__icon-slot {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 rem(20);
+    width: rem(20);
+    height: rem(20);
+    color: var(--sidebar-icon-color);
+    transition: color var(--ease);
+  }
+
+  .category__icon-slot :deep(svg) {
+    max-width: none;
+    flex-shrink: 0;
+  }
+
+  .category__title {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .category.active .category__icon-slot,
+  .category:hover .category__icon-slot,
+  .category:focus-visible .category__icon-slot {
     color: var(--color-primary);
   }

@@ -62,15 +62,13 @@ const { menuCategories: footerCategories } = storeToRefs(categoriesStore)
 		</nav>
 
 		<div class="footer__meta">
-			<button type="button" class="footer__currency">
-				USD
-				<Icon name="icons:arrow" size="12" />
-			</button>
+			<UiCurrencySelect placement="top" class="footer__currency" />
 
 			<p>2020 © All rights reserved</p>
 
 			<NuxtLink to="/">Privacy Policy</NuxtLink>
 			<NuxtLink to="/">Public offer</NuxtLink>
+			<a href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer">Rates by ExchangeRate-API</a>
 		</div>
 	</footer>
 </template>

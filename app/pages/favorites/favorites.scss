@@ -36,3 +36,14 @@
     gap: rem(24);
   }
 }
+
+@media (max-width: 1599px) {
+  .favorites__products { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .favorites__products { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 767px) {
+  .favorites__products { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+  .favorites__title { font-size: rem(24); }
+}

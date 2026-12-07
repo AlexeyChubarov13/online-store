@@ -81,7 +81,7 @@
   }
 
   &.--accent:active:not(:disabled) {
-    background: #a4d80f;
+    background: var(--color-pri-h);
   }
 
   &.--secondary {
@@ -152,7 +152,7 @@
     color: var(--color-txt);
     border-color: var(--color-pri);
     background: var(--color-pri);
-    box-shadow: 0 0.75rem 1.75rem -0.875rem rgb(181 230 24 / 0.55);
+    box-shadow: 0 0.75rem 1.75rem -0.875rem color-mix(in srgb, var(--color-primary) 55%, transparent);
   }
 
   &.--circle-ghost:active:not(:disabled) {
