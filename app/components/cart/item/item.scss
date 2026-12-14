@@ -11,7 +11,7 @@
   &:last-child { border-bottom: 0; }
 
   &__image-link {
-    flex: 0 0 var(--cart-image-width);
+    flex: 0 0 rem(180);
     display: flex;
     align-items: center;
     justify-content: center;

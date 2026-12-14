@@ -5,6 +5,13 @@ export default defineNuxtConfig({
   devtools: { enabled: true }, 
   serverDir: 'server',
 
+  runtimeConfig: {
+    exchangeRatesUrl: 'https://open.er-api.com/v6/latest/USD',
+    public: {
+      productsApiUrl: 'https://dummyjson.com/products',
+    },
+  },
+
   css: [
     '~/assets/styles/main.scss',
   ],

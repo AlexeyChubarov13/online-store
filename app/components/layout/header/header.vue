@@ -12,6 +12,8 @@ const searchOpen = ref(false)
 const productsStore = useProductsStore()
 const { searchSuggestions, searchStatus, searchError } = storeToRefs(productsStore)
 const { totalQuantity } = storeToRefs(useCartStore())
+const { favorites } = useFavorites()
+const favoritesCount = computed(() => favorites.value.length)
 let searchTimer
 
 const closeSearch = () => {
@@ -146,9 +148,12 @@ onBeforeUnmount(() => {
         <UiButton 
           link to="/favorites"
           variant="icon" 
-          class="header__action-button --fill" 
-          aria-label="Favorites">
+          class="header__action-button header__favorites --fill" 
+          :aria-label="`Favorites, ${favoritesCount} items`">
             <Icon name="icons:favorites" width="32" height="29" />
+            <span v-if="favoritesCount" class="header__count" aria-hidden="true">
+              {{ favoritesCount > 99 ? '99+' : favoritesCount }}
+            </span>
         </UiButton>
   
         <UiButton
@@ -158,7 +163,7 @@ onBeforeUnmount(() => {
           :aria-label="`Cart, ${totalQuantity} items`"
         >
           <Icon name="icons:cart" width="26" height="32" />
-          <span v-if="totalQuantity" class="header__cart-count" aria-hidden="true">
+          <span v-if="totalQuantity" class="header__count" aria-hidden="true">
             {{ totalQuantity > 99 ? '99+' : totalQuantity }}
           </span>
         </UiButton>

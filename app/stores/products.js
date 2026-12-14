@@ -1,9 +1,10 @@
 import { defineStore } from 'pinia'
 import { $fetch } from 'ofetch'
+import { useRuntimeConfig } from '#app'
 
-const productsEndpoint = 'https://dummyjson.com/products'
+const getProductsEndpoint = () => useRuntimeConfig().public.productsApiUrl.replace(/\/+$/, '')
 
-const getListEndpoint = (category, search) => search
+const getListEndpoint = (productsEndpoint, category, search) => search
   ? `${productsEndpoint}/search`
   : category
     ? `${productsEndpoint}/category/${encodeURIComponent(category)}`
@@ -68,7 +69,7 @@ export const useProductsStore = defineStore('products', {
       this.searchStatus = 'pending'
 
       try {
-        const result = await $fetch(`${productsEndpoint}/search`, {
+        const result = await $fetch(`${getProductsEndpoint()}/search`, {
           query: { q: query, limit: 5 },
         })
 
@@ -105,7 +106,7 @@ export const useProductsStore = defineStore('products', {
       this.setProducts({ products: [], total: 0 })
 
       const query = this.listSearch
-      const url = getListEndpoint(category, query)
+      const url = getListEndpoint(getProductsEndpoint(), category, query)
 
       try {
         const result = await $fetch(url, {
@@ -133,7 +134,7 @@ export const useProductsStore = defineStore('products', {
       this.loadMoreError = null
 
       try {
-        const result = await $fetch(getListEndpoint(this.listCategory, this.listSearch), {
+        const result = await $fetch(getListEndpoint(getProductsEndpoint(), this.listCategory, this.listSearch), {
           query: {
             limit: this.pageSize,
             skip: this.products.length,
@@ -162,7 +163,7 @@ export const useProductsStore = defineStore('products', {
       this.setProduct(null)
 
       try {
-        const product = await $fetch(`${productsEndpoint}/${encodeURIComponent(id)}`)
+        const product = await $fetch(`${getProductsEndpoint()}/${encodeURIComponent(id)}`)
 
         if (requestId !== this.detailRequestId) return
 

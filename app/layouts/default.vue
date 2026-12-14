@@ -2,6 +2,7 @@
 import { useCategoriesStore } from '~/stores/categories'
 
 const categoriesStore = useCategoriesStore()
+const config = useRuntimeConfig()
 const route = useRoute()
 const mobileCatalog = ref(null)
 let previousOverflow
@@ -38,7 +39,7 @@ const {
   data: categories,
   error: categoriesError,
   status: categoriesStatus,
-} = await useFetch('https://dummyjson.com/products/categories')
+} = await useFetch(`${config.public.productsApiUrl.replace(/\/+$/, '')}/categories`)
 
 watch(
   [categories, categoriesStatus, categoriesError],

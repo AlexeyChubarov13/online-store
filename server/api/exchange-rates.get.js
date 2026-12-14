@@ -1,5 +1,6 @@
-export default defineCachedEventHandler(async () => {
-  const result = await $fetch('https://open.er-api.com/v6/latest/USD', { timeout: 10000 })
+export default defineCachedEventHandler(async (event) => {
+  const config = useRuntimeConfig(event)
+  const result = await $fetch(config.exchangeRatesUrl, { timeout: 10000 })
 
   if (
     result.result !== 'success' || result.base_code !== 'USD'
